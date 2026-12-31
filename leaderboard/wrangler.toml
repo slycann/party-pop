@@ -11,8 +11,8 @@ ALLOWED_ORIGINS = "https://slycann.github.io capacitor://localhost"
 [[d1_databases]]
 binding = "DB"
 database_name = "party-pop-scores"
-# Replace with the id that `npx wrangler d1 create party-pop-scores` prints. Local dev doesn't need it.
-database_id = "00000000-0000-0000-0000-000000000000"
+# From `wrangler d1 create party-pop-scores`. Local dev (`npm run dev`) uses a local copy instead.
+database_id = "ddd4eea1-8d45-4192-b0f9-108fef37f79c"
 
 # 8787 is often taken on this Mac.
 [dev]

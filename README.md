@@ -62,12 +62,24 @@ To install it: Share → Add to Home Screen on iPhone and iPad, File → Add to 
 
 ## Leaderboard server
 
-A small Cloudflare Worker (`leaderboard/src/index.ts`) with a D1 database, like Color Trail's. **It isn't deployed yet**, so for now the published game only shows scores from the same device. To turn on the world board:
+A small Cloudflare Worker (`leaderboard/src/index.ts`) with a D1 database, like Color Trail's. Its address is `LIVE_URL` in `src/leaderboard.ts`. `npm run dev` uses a local copy instead, so testing never touches the live scores.
 
-1. `cd leaderboard && npx wrangler d1 create party-pop-scores`, then put the id it prints in `wrangler.toml`.
-2. `npm run db:migrate:remote`, then `npm run deploy`.
-3. Put the address it prints in `LIVE_URL` in `src/leaderboard.ts`.
+Run these from `leaderboard/`. Wrangler needs a Cloudflare API token in `CLOUDFLARE_API_TOKEN`, or in `leaderboard/.env`, which git ignores. Never commit it.
 
-Wrangler signs in with `CLOUDFLARE_API_TOKEN` in `leaderboard/.env`, which git ignores. Never commit it.
+```bash
+npm run deploy               # publish changes to the server
+```
+
+```bash
+npm run db:migrate:remote    # apply new SQL files in migrations/ to the live database
+```
+
+```bash
+npx wrangler d1 execute party-pop-scores --remote --command "SELECT id, initials, score, level, created_at FROM scores ORDER BY score DESC LIMIT 20"
+```
+
+```bash
+npx wrangler d1 execute party-pop-scores --remote --command "DELETE FROM scores WHERE id = 123"
+```
 
 Initials are three letters, with rude words refused. Scores the game couldn't produce are refused too, though a determined cheater could still fake one.

@@ -7,8 +7,8 @@ import { readJson, writeJson } from './save';
 
 export { BOARD_SIZE, checkInitials, normalizeInitials } from '../leaderboard/src/validate';
 
-/** The live server. Empty until it's deployed: then only the "This device" board shows. */
-const LIVE_URL = '';
+/** The live server. Without one ('') only the "This device" board shows. */
+const LIVE_URL = 'https://party-pop-leaderboard.color-trail-leaderboard.workers.dev';
 /** `npm run dev` points this at the local test server, on whichever address the page was opened from. */
 const DEV_PORT = import.meta.env.VITE_LEADERBOARD_PORT as string | undefined;
 export const SERVER_URL: string = DEV_PORT && typeof location !== 'undefined' ? `http://${location.hostname}:${DEV_PORT}` : LIVE_URL;
