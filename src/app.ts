@@ -4,7 +4,7 @@ import { CONFIG, type Power } from './config';
 import { allGroups, walk } from './game/groups';
 import { Party, type Item, type PartyEvent } from './game/party';
 import { sfx } from './audio/sfx';
-import { BOARD_SIZE, Leaderboard } from './leaderboard';
+import { BOARD_SIZE, Leaderboard, type SendResult } from './leaderboard';
 import type { Sprites } from './render/sprites';
 import { View } from './render/view';
 import { save, saveNow } from './save';
@@ -56,6 +56,10 @@ export class App {
     this.ui.show('menu');
     this.board.onChange = () => {
       if (this.ui.screen === 'board') this.renderBoard();
+    };
+    // A score saved offline can go out while its board is still showing.
+    this.board.onResult = (runId, result) => {
+      if (this.mine.ids[0] === runId) this.setMine(runId, result);
     };
 
     this.resize();
@@ -318,16 +322,21 @@ export class App {
     save.initials = initials;
     saveNow();
     const { runId, world } = await this.board.add(initials, this.party.stats);
-    this.mine.ids = [runId];
+    this.setMine(runId, world);
+    this.ui.askInitials(false);
+    if (this.phase !== 'over') return; // moved on while it was saving
+    // Open the board that has the new score on it.
+    this.openBoard(this.board.world()?.some((e) => this.mine.ids.includes(e.id)) ? 'world' : 'device');
+  }
+
+  /** Remembers which score is yours, and the line about how it did. */
+  private setMine(runId: string, world: SendResult | null): void {
+    this.mine = { ids: [runId], line: '' };
     if (world?.sent) {
       this.mine.ids.push(world.id);
       this.mine.line = world.rank <= BOARD_SIZE ? `You're #${world.rank} in the world!` : `You're #${world.rank} in the world`;
     } else if (world?.reason === 'refused') this.mine.line = `The world board didn't accept it: ${world.message}`;
     else if (world) this.mine.line = world.message || "Saved. It'll be sent when you're back online.";
-    this.ui.askInitials(false);
-    if (this.phase !== 'over') return; // moved on while it was saving
-    // Open the board that has the new score on it.
-    this.openBoard(this.board.world()?.some((e) => this.mine.ids.includes(e.id)) ? 'world' : 'device');
   }
 
   private openBoard(tab?: BoardTab): void {

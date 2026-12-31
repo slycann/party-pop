@@ -29,8 +29,9 @@ const { Rng } = await vite.ssrLoadModule('/src/game/rng.ts');
 
 // Try other numbers without editing the config: TRY='{"rate":1.5}' npm run balance
 const { CONFIG } = await vite.ssrLoadModule('/src/config.ts');
-const { extraColorsAt, ...tweaks } = JSON.parse(process.env.TRY ?? '{}');
+const { startColors, extraColorsAt, ...tweaks } = JSON.parse(process.env.TRY ?? '{}');
 Object.assign(CONFIG.spawn, tweaks);
+if (startColors) CONFIG.levels.startColors = startColors;
 if (extraColorsAt) CONFIG.levels.extraColorsAt = extraColorsAt;
 
 const games = Number(process.argv[2]) || 8;

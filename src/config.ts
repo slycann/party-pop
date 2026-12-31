@@ -2,7 +2,7 @@
 // FIELD.w x FIELD.h, whatever the screen size, so every player gets the same game.
 
 /** Balloon colors, in the order they join the party. */
-export const COLORS = ['pink', 'yellow', 'blue', 'green', 'purple', 'orange'] as const;
+export const COLORS = ['pink', 'yellow', 'blue', 'green', 'purple', 'aqua', 'orange'] as const;
 export type Color = (typeof COLORS)[number];
 
 export const POWERS = ['bomb', 'popper', 'rainbow', 'cake'] as const;
@@ -15,6 +15,7 @@ export const HEX: Record<Color, string> = {
   blue: '#1fa2ff',
   green: '#2fd05f',
   purple: '#9b4dff',
+  aqua: '#3fe9e2',
   orange: '#ff7a1a',
 };
 
@@ -67,15 +68,15 @@ export const CONFIG = {
     lowPile: 26,
     lowPileBoost: 3,
     /** Chance that a falling balloon copies the color it's about to land on, so matches keep turning up. */
-    kindness: 0.5,
+    kindness: 0.6,
     /** A Color Bomb falls in by itself this many seconds (from, to) after the last one is gone. */
     bombEvery: [20, 35],
   },
 
   levels: {
-    startColors: 4,
-    /** Level where the 5th and 6th colors join. */
-    extraColorsAt: [4, 9],
+    startColors: 5,
+    /** Level where the 6th and 7th colors join. */
+    extraColorsAt: [5, 9],
     /** Balloons to pop to finish level 1, and how many more each level after. */
     first: 30,
     more: 10,

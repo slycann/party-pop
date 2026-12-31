@@ -59,6 +59,8 @@ async function call<T>(path: string, init?: RequestInit, ms = 7000): Promise<T> 
 
 export class Leaderboard {
   onChange: () => void = () => {};
+  /** What came of sending a score, each time it's tried. */
+  onResult: (runId: string, result: SendResult) => void = () => {};
   /** Last known world top 10 (kept for offline), or null if never loaded. */
   private top: Entry[] | null = readJson<Entry[]>(WORLD_KEY);
   private device: Entry[] = readJson<Entry[]>(DEVICE_KEY) ?? [];
@@ -134,21 +136,25 @@ export class Leaderboard {
 
   private async sendAll(): Promise<Map<string, SendResult>> {
     const results = new Map<string, SendResult>();
+    const note = (runId: string, result: SendResult) => {
+      results.set(runId, result);
+      this.onResult(runId, result);
+    };
     for (const s of [...this.queue]) {
       try {
         const r = await call<{ id: number; rank: number; top: Entry[] }>('/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) });
-        results.set(s.runId, { sent: true, rank: r.rank, id: r.id });
+        note(s.runId, { sent: true, rank: r.rank, id: r.id });
         this.drop(s.runId);
         this.setTop(r.top);
         this.online = true;
       } catch (err) {
         if (err instanceof Refused && err.forGood) {
-          results.set(s.runId, { sent: false, reason: 'refused', message: err.message });
+          note(s.runId, { sent: false, reason: 'refused', message: err.message });
           this.drop(s.runId);
           continue;
         }
         this.online = err instanceof Refused;
-        results.set(s.runId, { sent: false, reason: 'offline', message: err instanceof Refused ? err.message : '' });
+        note(s.runId, { sent: false, reason: 'offline', message: err instanceof Refused ? err.message : '' });
         break;
       }
     }

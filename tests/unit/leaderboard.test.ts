@@ -62,6 +62,17 @@ describe('playing offline', () => {
     expect(later.world()?.[0].unsent).toBeUndefined();
   });
 
+  it('says when a waiting score finally goes out', async () => {
+    server.online = false;
+    const board = await open();
+    const told: unknown[] = [];
+    board.onResult = (runId, r) => told.push([runId, r.sent]);
+    const { runId } = await board.add('ABC', stats(500));
+    server.online = true;
+    await board.refresh();
+    expect(told).toEqual([[runId, false], [runId, true]]);
+  });
+
   it('a lost reply does not add the score twice', async () => {
     const board = await open();
     server.loseReply = true;

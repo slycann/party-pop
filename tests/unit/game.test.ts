@@ -51,9 +51,11 @@ describe('rules', () => {
     expect([0, 3, 4, 12, 25, 500].map(streakMultiplier)).toEqual([1, 1, 2, 3, 4, 4]);
     expect(streakWindow(25)).toBeLessThan(streakWindow(0));
   });
-  it('levels get harder, up to all six colors', () => {
-    expect(colorsAt(1)).toHaveLength(4);
-    expect(colorsAt(99)).toHaveLength(6);
+  it('levels get harder, up to all seven colors', () => {
+    expect(colorsAt(1)).toHaveLength(5);
+    expect(colorsAt(5)).toEqual([...colorsAt(4), 'aqua']);
+    expect(colorsAt(9)).toEqual([...colorsAt(8), 'orange']);
+    expect(colorsAt(99)).toHaveLength(7);
     expect(levelGoal(5)).toBeGreaterThan(levelGoal(1));
     expect(spawnRate(5)).toBeGreaterThan(spawnRate(1));
     expect(spawnRate(9999)).toBe(CONFIG.spawn.max);

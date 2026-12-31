@@ -64,10 +64,13 @@ try {
   const offlineBoard = await page.innerText('#board .card');
   assert.match(offlineBoard, /OFF/);
   assert.match(offlineBoard, /waiting to send/);
+  assert.match(offlineBoard, /back online/);
   console.log('score kept while offline:', offlineBoard.replace(/\n+/g, ' | '));
 
   await ctx.setOffline(false);
   await page.waitForFunction(() => !document.getElementById('board').innerText.includes('waiting to send'), null, { timeout: 10000 });
+  assert.match(await page.innerText('#board .card'), /You're #1 in the world!/, 'the note says how it did');
+  assert.doesNotMatch(await page.innerText('#board .card'), /back online/, 'and no longer says it is waiting');
   const top = await (await fetch(`http://localhost:${PORT}/scores?limit=50`)).json();
   assert.ok(top.top.some((e) => e.initials === 'OFF'), 'the server has the score');
   assert.deepEqual(errors, []);

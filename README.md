@@ -40,7 +40,7 @@ npm run balance                     # simulated players, from small child to exp
   - Party Popper: pops everything around it.
   - Rainbow: matches any color.
   - Birthday Cake: no new balloons fall for 7 seconds.
-- **Levels** make balloons fall faster. Purple joins at level 4 and orange at level 9.
+- **Levels** make balloons fall faster. There are five colors to start with. Aqua joins at level 5 and orange at level 9.
 - If nothing matches for a few seconds, a power-up drops in to help.
 
 Every number is in `src/config.ts`.

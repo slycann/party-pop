@@ -91,6 +91,43 @@ async function run(name, options) {
   assert.ok(target.same > 0 && (await page.evaluate(() => window.app.party.score)) > before, `${name}: tapping the bomb pops its color`);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('party-pop.v1')).taughtBomb), true, `${name}: the tip stops once a bomb is used`);
 
+  // New colors join at levels 5 and 9, with a banner, and not before.
+  for (const [level, color, later] of [[5, 'aqua', 'orange'], [9, 'orange', null]]) {
+    const seen = await page.evaluate(async ([level, color]) => {
+      const { allGroups, walk } = await import('/src/game/groups.ts');
+      const { levelGoal } = await import('/src/game/rules.ts');
+      const { app } = window;
+      const { party } = app;
+      const early = party.items.some((i) => i.color === color);
+      party.level = level - 1;
+      party.levelPops = levelGoal(level - 1) - 1;
+      const play = () => {
+        const group = allGroups(party.live)[0];
+        if (!group) return;
+        const [from, ...rest] = walk(group);
+        party.press(from.x, from.y);
+        for (const i of rest) party.drag(i.x, i.y);
+        party.release();
+      };
+      for (let n = 0; n < 300 && party.level < level; n++) {
+        if (n % 20 === 0) play();
+        app.step(1 / 30);
+      }
+      const banner = document.getElementById('banner').innerText;
+      for (let n = 0; n < 900 && party.live.filter((i) => i.color === color && i.rest > 0).length < 4; n++) {
+        if (n % 24 === 0) play();
+        app.step(1 / 30);
+      }
+      return { early, level: party.level, banner, colors: [...new Set(party.live.map((i) => i.color).filter(Boolean))] };
+    }, [level, color]);
+    assert.equal(seen.early, false, `${name}: no ${color} balloons before level ${level}`);
+    assert.match(seen.banner, new RegExp(`Level ${level}!\\s+${color} balloons join the party`, 'i'));
+    assert.ok(seen.colors.includes(color) && !seen.colors.includes(later), `${name}: ${color} joins at level ${level}: ${seen.colors}`);
+    await page.waitForTimeout(150);
+    await shot(`5e-level-${level}`);
+  }
+  await page.evaluate(() => (window.app.party.level = 2));
+
   // Play fast for a while, then show a bomb and other power-ups.
   await page.evaluate(async () => {
     const { allGroups, walk } = await import('/src/game/groups.ts');

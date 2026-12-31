@@ -12,7 +12,8 @@ const script = fileURLToPath(new URL('../art/render.py', import.meta.url));
 const r = spawnSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '-P', script, '--', ...process.argv.slice(2)], { stdio: 'inherit' });
 if (r.error) console.error("Couldn't start Blender. Install it, or set BLENDER to its path.");
 if (r.status !== 0) process.exit(r.status ?? 1);
-await shrinkIcons();
+const names = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+if (!names.length || names.includes('icon')) await shrinkIcons();
 
 /** Phones need the app icons as PNG, and Blender writes those big. 256 colors look the same at a third of the size. */
 async function shrinkIcons() {

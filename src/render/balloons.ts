@@ -2,11 +2,12 @@
 // ball (art/render.py, skin-*); here that shading is wrapped onto every balloon's live shape from
 // jelly.ts, so the shine and the glow slide and stretch as it squishes.
 
+import { COLORS } from '../config';
 import type { Item } from '../game/party';
 import { POINTS, type Jelly } from './jelly';
 
 /** The order of the pictures in the texture stack. */
-export const SKINS = ['pink', 'yellow', 'blue', 'green', 'purple', 'orange', 'rainbow', 'clear'] as const;
+export const SKINS = [...COLORS, 'rainbow', 'clear'] as const;
 const SIZE = 256;
 /** Twice as many corners as the shape has points, filled in with a curve so edges look round. */
 const AROUND = POINTS * 2;
@@ -34,7 +35,7 @@ void main() {
   c *= mix(0.8, 1.14, smoothstep(-0.9, 0.8, vLight.y)); // deeper color up top, light pooling at the bottom
   c *= 1.0 - 0.28 * smoothstep(0.86, 1.0, vEdge); // a thin seam between neighbors of the same color
   c += vGlow * 0.3;
-  float a = vSkin > 6.5 ? mix(0.26, 0.8, smoothstep(0.55, 1.0, vEdge)) + 0.7 * smoothstep(0.9, 1.0, min(c.r, c.b)) * step(len, 0.75) * 0.4 : 1.0;
+  float a = vSkin > ${SKINS.indexOf('clear') - 0.5} ? mix(0.26, 0.8, smoothstep(0.55, 1.0, vEdge)) + 0.7 * smoothstep(0.9, 1.0, min(c.r, c.b)) * step(len, 0.75) * 0.4 : 1.0;
   a = min(a, 1.0) * (1.0 - smoothstep(0.985, 1.0, vEdge) * 0.6);
   color = vec4(c * a, a);
 }`;
@@ -134,7 +135,7 @@ export class Balloons {
     for (const item of items) {
       const { out, speed } = jelly.skin(item);
       const { size, glow, shift } = look(item);
-      const skin = item.color ? SKINS.indexOf(item.color) : item.power === 'rainbow' ? 6 : 7;
+      const skin = SKINS.indexOf(item.color ?? (item.power === 'rainbow' ? 'rainbow' : 'clear'));
       const start = o;
       // Work out the rim first: where it is, and which way it faces.
       for (let k = 0; k < AROUND; k++) {

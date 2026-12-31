@@ -34,6 +34,7 @@ COLORS = {
     "green": "#14c247",
     "purple": "#8a2bff",
     "orange": "#ff6200",
+    "aqua": "#3fe9e2",
 }
 
 
@@ -320,7 +321,7 @@ def water(color, clear=0.5):
 
 
 def rainbow(t):
-    """Soft bands of all six colors, for the material above."""
+    """Soft bands of six colors, for the material above."""
     co, sep, ramp = t.nodes.new("ShaderNodeTexCoord"), t.nodes.new("ShaderNodeSeparateXYZ"), t.nodes.new("ShaderNodeValToRGB")
     mix = t.nodes.new("ShaderNodeVectorMath")
     mix.operation = "DOT_PRODUCT"
