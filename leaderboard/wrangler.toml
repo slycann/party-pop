@@ -1,0 +1,19 @@
+# Cloudflare Worker for Party Pop's global leaderboard, in a D1 database.
+name = "party-pop-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Where the game may run: the website, and the iOS app if there is one (capacitor://localhost).
+# Local dev addresses (localhost, *.local, *.ts.net, 192.168.x.x) are always allowed too.
+ALLOWED_ORIGINS = "https://slycann.github.io capacitor://localhost"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "party-pop-scores"
+# Replace with the id that `npx wrangler d1 create party-pop-scores` prints. Local dev doesn't need it.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# 8787 is often taken on this Mac.
+[dev]
+port = 8788
